@@ -98,7 +98,7 @@ function atualizarAvatarTopo() {
 }
 
 const avisoDemo = () => usandoFirebase ? "" : `
-  <div class="demo-note">⚠️ <strong>Modo demonstração:</strong> o código de verificação é <strong>123456</strong> e os dados ficam salvos só neste aparelho. Para ativar o login por SMS e os chats entre pessoas, configure o Firebase (veja o README).</div>`;
+  <p class="local-note">🔒 Seu perfil, grupos e conversas ficam salvos neste aparelho.</p>`;
 
 /* =================== PERFIL =================== */
 function renderPerfil() {
@@ -112,7 +112,7 @@ function renderPerfil() {
         <h2>${codigo ? "Digite o código" : "Entre com seu celular"}</h2>
         <p class="muted">${codigo
           ? `Enviamos um código por SMS para <strong>${esc(mascaraTelefone(st.telefone.replace("+55", "")))}</strong>.`
-          : "Sem senha: enviamos um código por SMS para confirmar que o número é seu."}</p>
+          : usandoFirebase ? "Sem senha: enviamos um código por SMS para confirmar que o número é seu." : "Sem senha: informe seu número para criar seu perfil."}</p>
         ${codigo ? `
           <form id="form-codigo" class="auth__form">
             <input name="codigo" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required pattern="\\d{6}" aria-label="Código de 6 dígitos">
@@ -121,7 +121,7 @@ function renderPerfil() {
           </form>` : `
           <form id="form-telefone" class="auth__form">
             <div class="phone-field"><span>🇧🇷 +55</span><input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 99999-9999" required aria-label="Número do celular" value="${esc(mascaraTelefone(st.telefone.replace("+55", "")))}"></div>
-            <button class="btn btn--primary btn--block" type="submit">Enviar código</button>
+            <button class="btn btn--primary btn--block" type="submit">${usandoFirebase ? "Enviar código" : "Entrar"}</button>
           </form>`}
         ${avisoDemo()}
       </div>`;
@@ -145,12 +145,13 @@ function renderPerfil() {
         const tel = telefoneE164(f.telefone.value);
         if (!tel) { toast("Informe um celular válido com DDD."); return; }
         const btn = f.querySelector("[type=submit]");
-        btn.disabled = true; btn.textContent = "Enviando...";
+        btn.disabled = true; btn.textContent = usandoFirebase ? "Enviando..." : "Entrando...";
         try {
           await backend.enviarCodigo(tel, "recaptcha");
+          if (!usandoFirebase) { await backend.confirmarCodigo("123456"); return; }
           st.telefone = tel; st.etapa = "codigo"; renderPerfil();
           toast("Código enviado por SMS");
-        } catch (err) { toast(erroAmigavel(err)); btn.disabled = false; btn.textContent = "Enviar código"; }
+        } catch (err) { toast(erroAmigavel(err)); btn.disabled = false; btn.textContent = usandoFirebase ? "Enviar código" : "Entrar"; }
       });
     }
     return;
@@ -272,7 +273,7 @@ function renderComunidade() {
             <input type="search" id="filtro-grupos" placeholder="Buscar grupos..." autocomplete="off">
           </label>
           <div class="chat-list__items" id="lista-grupos"></div>
-          ${usandoFirebase ? "" : `<div class="demo-note demo-note--list">⚠️ <strong>Modo demonstração:</strong> grupos e mensagens ficam salvos só neste aparelho até o Firebase ser configurado.</div>`}
+          ${usandoFirebase ? "" : `<p class="local-note local-note--list">🔒 Grupos e conversas ficam salvos neste aparelho.</p>`}
         </aside>
         <section class="chat" id="chat"></section>
       </div>`;

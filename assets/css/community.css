@@ -157,3 +157,6 @@
   .chat__actions .btn { padding: 7px 10px; }
   .photo-pick { flex-direction: column; text-align: center; }
 }
+
+.local-note { margin-top: 18px; font-size: .8rem; color: var(--muted); text-align: center; }
+.local-note--list { margin: 8px 12px 12px; font-size: .74rem; }

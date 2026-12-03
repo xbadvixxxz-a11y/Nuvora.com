@@ -21,9 +21,10 @@ Para adicionar foto a um produto, coloque a imagem em `assets/img/produtos/` e u
 
 ## Ativar login por SMS e chats reais (Firebase)
 
-Sem o Firebase, o site funciona em **modo demonstração**: o código de verificação é sempre `123456`
-e perfis, grupos e mensagens ficam salvos só no aparelho de quem está usando.
-Para que pessoas diferentes conversem entre si:
+Hoje o site roda **sem Firebase** (modo local): a pessoa entra só informando o número do celular, sem código,
+e perfil, grupos e mensagens ficam salvos no próprio aparelho.
+Se no futuro quiser login por SMS e conversas compartilhadas entre pessoas, siga os passos abaixo.
+
 
 1. Acesse <https://console.firebase.google.com>, clique em **Criar projeto** (pode desativar o Google Analytics).
 2. **Authentication → Começar → Método de login → Telefone → Ativar → Salvar.**
