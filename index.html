@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuvora — Importados com estilo</title>
+  <meta name="description" content="Nuvora: loja online de produtos importados. Eletrônicos, gadgets, casa, acessórios e mais, com entrega para todo o Brasil.">
+  <meta name="theme-color" content="#0a0612">
+  <meta property="og:title" content="Nuvora — Importados com estilo">
+  <meta property="og:description" content="Produtos importados selecionados, entregues na sua porta.">
+  <meta property="og:image" content="assets/img/icon-512.png">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <p>🚚 Frete grátis acima de <strong id="topbar-frete">R$ 299</strong> · 5% off no Pix · Até 6x sem juros</p>
+      <a href="#contato" class="topbar__help">Precisa de ajuda? <strong>Fale conosco</strong></a>
+    </div>
+  </div>
+
+  <header class="header" id="topo">
+    <div class="container header__inner">
+      <a href="#" class="header__logo" aria-label="Nuvora — início">
+        <img src="assets/img/logo.png" alt="Nuvora" width="180" height="36">
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navegação principal">
+        <a href="#produtos">Produtos</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#faq">Dúvidas</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="header__actions">
+        <label class="search" aria-label="Buscar produtos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="busca" placeholder="Buscar produtos..." autocomplete="off">
+        </label>
+        <button class="icon-btn cart-btn" id="abrir-carrinho" aria-label="Abrir carrinho">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="container">
+      <div class="hero">
+        <div class="hero__streaks" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="hero__inner">
+          <div class="hero__text">
+            <span class="pill">Novidades importadas toda semana</span>
+            <h1>Eleve seu estilo<br><span class="grad">ao próximo nível</span></h1>
+            <p>Gadgets, eletrônicos, decoração e acessórios importados, selecionados a dedo e entregues na sua porta.</p>
+            <ul class="hero__feats">
+              <li><span>🛡️</span>Qualidade<br>garantida</li>
+              <li><span>🚚</span>Frete grátis<br>acima de R$ 299</li>
+              <li><span>↩️</span>Troca fácil<br>em 7 dias</li>
+              <li><span>💬</span>Suporte<br>humanizado</li>
+            </ul>
+            <div class="hero__cta">
+              <a href="#produtos" class="btn btn--primary">Comprar agora →</a>
+              <a href="#como-funciona" class="btn btn--ghost">Como funciona</a>
+            </div>
+          </div>
+          <div class="hero__art" aria-hidden="true">
+            <div class="hero__ring"></div>
+            <img src="assets/img/icon.png" alt="" class="hero__mark">
+            <div class="pedestal"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="section container" id="categorias">
+      <div class="section__head section__head--row">
+        <h2 class="title-line">Compre por categoria</h2>
+        <a href="#produtos" class="see-all">Ver todos os produtos →</a>
+      </div>
+      <div class="categories" id="lista-categorias"></div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section class="section container" id="produtos">
+      <div class="section__head section__head--row">
+        <div>
+          <h2 id="titulo-produtos" class="title-line">Todos os produtos</h2>
+          <p id="contagem-produtos"></p>
+        </div>
+        <div class="filters">
+          <div class="chips" id="chips" role="tablist" aria-label="Filtrar por categoria"></div>
+          <select id="ordenar" aria-label="Ordenar produtos">
+            <option value="relevancia">Mais relevantes</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="desconto">Maior desconto</option>
+            <option value="az">Nome (A–Z)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="grade-produtos"></div>
+      <p class="empty" id="vazio" hidden>Nenhum produto encontrado. Tente outra busca.</p>
+    </section>
+
+    <!-- OFERTA -->
+    <section class="container">
+      <div class="offer">
+        <div class="offer__text">
+          <span class="offer__kicker">Oferta por tempo limitado</span>
+          <h2>Até <span class="grad">35% OFF</span> em gadgets</h2>
+          <p>Descontos especiais em produtos selecionados. Aproveite antes que acabe!</p>
+          <div class="countdown" id="countdown" aria-label="Tempo restante da oferta">
+            <div><strong data-cd="h">00</strong><span>Horas</span></div>
+            <div><strong data-cd="m">00</strong><span>Min</span></div>
+            <div><strong data-cd="s">00</strong><span>Seg</span></div>
+          </div>
+          <button class="btn btn--primary" data-chip="gadgets" onclick="document.getElementById('produtos').scrollIntoView()">Ver ofertas →</button>
+        </div>
+        <div class="offer__art" aria-hidden="true"><span>🚁</span><span>⌚</span><span>🔋</span></div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="container">
+      <div class="promo">
+        <div>
+          <h2>Ganhe <span class="grad">10% OFF</span> na primeira compra</h2>
+          <p>Cadastre seu e-mail e receba o cupom, além das novidades e ofertas exclusivas.</p>
+        </div>
+        <form class="newsletter" id="newsletter">
+          <input type="email" required placeholder="seu@email.com" aria-label="Seu e-mail">
+          <button class="btn btn--primary" type="submit">Quero meu cupom</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="section container" id="como-funciona">
+      <div class="section__head">
+        <h2 class="title-line">Como funciona</h2>
+        <p>Do carrinho até a sua casa, sem complicação</p>
+      </div>
+      <ol class="steps">
+        <li><span>1</span><h3>Escolha</h3><p>Navegue pelo catálogo e adicione seus produtos ao carrinho.</p></li>
+        <li><span>2</span><h3>Finalize</h3><p>Preencha seus dados e envie o pedido. Pague no Pix, cartão ou boleto.</p></li>
+        <li><span>3</span><h3>Acompanhe</h3><p>Receba o código de rastreio e acompanhe a entrega em tempo real.</p></li>
+        <li><span>4</span><h3>Receba</h3><p>Seu importado chega na sua porta. Não gostou? Troca em até 7 dias.</p></li>
+      </ol>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section container" id="faq">
+      <div class="section__head">
+        <h2 class="title-line">Dúvidas frequentes</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Qual o prazo de entrega?</summary><p>Por serem produtos importados, o prazo médio é de 10 a 25 dias úteis após a confirmação do pagamento, variando conforme a região. Você recebe o código de rastreio por e-mail ou WhatsApp.</p></details>
+        <details><summary>Preciso pagar taxa de importação?</summary><p>Os preços já consideram os custos de envio internacional. Caso haja alguma tributação adicional, você será informado antes da finalização da compra.</p></details>
+        <details><summary>Quais as formas de pagamento?</summary><p>Pix (com 5% de desconto), cartão de crédito em até 6x sem juros e boleto bancário.</p></details>
+        <details><summary>Como funciona a troca ou devolução?</summary><p>Você tem até 7 dias após o recebimento para solicitar troca ou devolução, conforme o Código de Defesa do Consumidor. Basta entrar em contato com a gente.</p></details>
+        <details><summary>Os produtos têm garantia?</summary><p>Sim. Todos os produtos possuem garantia contra defeitos de fabricação de 90 dias.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contato">
+    <div class="container footer__grid">
+      <div>
+        <img src="assets/img/logo.png" alt="Nuvora" class="footer__logo" width="160" height="32">
+        <p>Importados selecionados com qualidade, estilo e preço justo. Entregamos para todo o Brasil.</p>
+      </div>
+      <div>
+        <h4>Loja</h4>
+        <a href="#produtos">Produtos</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#como-funciona">Como funciona</a>
+      </div>
+      <div>
+        <h4>Ajuda</h4>
+        <a href="#faq">Dúvidas frequentes</a>
+        <a href="#faq">Trocas e devoluções</a>
+        <a href="#faq">Prazos de entrega</a>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <a href="#" id="link-email">E-mail</a>
+        <a href="#" id="link-whats">WhatsApp</a>
+        <a href="#" id="link-insta" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <p>© <span id="ano"></span> Nuvora. Todos os direitos reservados.</p>
+      <p class="pay">Pix · Visa · Mastercard · Elo · Boleto</p>
+    </div>
+  </footer>
+
+  <!-- CARRINHO -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="carrinho" aria-label="Carrinho de compras" aria-hidden="true">
+    <div class="drawer__head">
+      <h3>Seu carrinho</h3>
+      <button class="icon-btn" data-fechar aria-label="Fechar carrinho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer__body" id="itens-carrinho"></div>
+    <div class="drawer__foot" id="rodape-carrinho">
+      <div class="frete-bar"><div class="frete-bar__fill" id="frete-fill"></div></div>
+      <p class="frete-msg" id="frete-msg"></p>
+      <div class="totals">
+        <div><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+        <div><span>Frete</span><span id="frete">—</span></div>
+        <div class="totals__total"><span>Total</span><span id="total">R$ 0,00</span></div>
+        <p class="pix-note" id="pix-note"></p>
+      </div>
+      <button class="btn btn--primary btn--block" id="ir-checkout">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <!-- MODAL PRODUTO -->
+  <dialog class="modal" id="modal-produto">
+    <button class="icon-btn modal__close" data-fechar-modal aria-label="Fechar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="modal__content" id="conteudo-produto"></div>
+  </dialog>
+
+  <!-- MODAL CHECKOUT -->
+  <dialog class="modal" id="modal-checkout">
+    <button class="icon-btn modal__close" data-fechar-modal aria-label="Fechar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <form class="checkout" id="form-checkout">
+      <h3>Finalizar pedido</h3>
+      <p class="muted">Preencha seus dados. Vamos confirmar o pedido e enviar o link de pagamento.</p>
+      <div class="form-grid">
+        <label>Nome completo<input name="nome" required autocomplete="name"></label>
+        <label>WhatsApp<input name="telefone" required type="tel" autocomplete="tel" placeholder="(11) 99999-9999"></label>
+        <label class="full">E-mail<input name="email" type="email" required autocomplete="email"></label>
+        <label>CEP<input name="cep" required inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></label>
+        <label>Cidade / UF<input name="cidade" required autocomplete="address-level2"></label>
+        <label class="full">Endereço completo<input name="endereco" required autocomplete="street-address" placeholder="Rua, número, complemento, bairro"></label>
+        <fieldset class="full pagamento">
+          <legend>Forma de pagamento</legend>
+          <label class="radio"><input type="radio" name="pagamento" value="Pix" checked> Pix <small>(5% off)</small></label>
+          <label class="radio"><input type="radio" name="pagamento" value="Cartão de crédito"> Cartão</label>
+          <label class="radio"><input type="radio" name="pagamento" value="Boleto"> Boleto</label>
+        </fieldset>
+      </div>
+      <div class="checkout__resumo" id="resumo-checkout"></div>
+      <button class="btn btn--primary btn--block" type="submit">Enviar pedido</button>
+    </form>
+    <div class="sucesso" id="sucesso" hidden>
+      <img src="assets/img/icon.png" alt="" width="80">
+      <h3>Pedido recebido! 💜</h3>
+      <p id="sucesso-msg">Em breve entraremos em contato para confirmar seu pedido e enviar o pagamento.</p>
+      <button class="btn btn--primary" data-fechar-modal>Continuar comprando</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
