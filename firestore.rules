@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// Regras de segurança da comunidade Nuvora.
+// Copie este conteúdo em: Firebase Console → Firestore Database → Regras → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function eu() { return request.auth.uid; }
+    function texto(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+
+    // Perfis: qualquer pessoa logada pode ver; cada um só edita o seu.
+    match /users/{uid} {
+      allow read: if logado();
+      allow create, update: if logado() && eu() == uid
+        && texto(request.resource.data.name, 2, 40)
+        && (!('username' in request.resource.data) || texto(request.resource.data.username, 0, 20))
+        && (!('bio' in request.resource.data) || texto(request.resource.data.bio, 0, 140))
+        && (!('photo' in request.resource.data) || texto(request.resource.data.photo, 0, 200000));
+      allow delete: if logado() && eu() == uid;
+    }
+
+    // Grupos
+    match /groups/{gid} {
+      allow read: if logado();
+
+      allow create: if logado()
+        && request.resource.data.ownerId == eu()
+        && request.resource.data.members == [eu()]
+        && texto(request.resource.data.name, 2, 40)
+        && texto(request.resource.data.description, 0, 120)
+        && texto(request.resource.data.icon, 1, 8);
+
+      allow update: if logado() && (
+        // entrar no grupo (só pode adicionar a si mesmo)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.toSet() == resource.data.members.toSet().union([eu()].toSet()))
+        // sair do grupo (só pode remover a si mesmo)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.toSet() == resource.data.members.toSet().difference([eu()].toSet()))
+        // atualizar a última mensagem (somente participantes)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'lastAt'])
+          && eu() in resource.data.members)
+        // dono pode editar nome, descrição e ícone
+        || (resource.data.ownerId == eu()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description', 'icon'])
+          && texto(request.resource.data.name, 2, 40))
+      );
+
+      allow delete: if logado() && resource.data.ownerId == eu();
+
+      // Mensagens: qualquer pessoa logada lê; só participantes enviam
+      match /messages/{mid} {
+        allow read: if logado();
+        allow create: if logado()
+          && eu() in get(/databases/$(database)/documents/groups/$(gid)).data.members
+          && request.resource.data.uid == eu()
+          && texto(request.resource.data.text, 1, 1000)
+          && texto(request.resource.data.name, 1, 40);
+        allow delete: if logado() && resource.data.uid == eu();
+      }
+    }
+  }
+}

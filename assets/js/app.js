@@ -5,6 +5,7 @@
   const PRODUTOS = window.NUVORA_PRODUTOS;
   const CATEGORIAS = window.NUVORA_CATEGORIAS;
   const CART_KEY = "nuvora_carrinho";
+  const VIEWS = ["inicio", "loja", "comunidade", "perfil"];
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -13,31 +14,58 @@
   const porId = (id) => PRODUTOS.find((p) => p.id === id);
   const nomeCat = (id) => (CATEGORIAS.find((c) => c.id === id) || {}).nome || "";
   const desconto = (p) => (p.precoAntigo ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0);
-  const midia = (p) => (p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">` : `<span class="card__emoji" aria-hidden="true">${p.icone}</span>`);
+  const midia = (p) => (p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">` : `<span class="card__emoji" aria-hidden="true">${p.icone || "📦"}</span>`);
 
-  /* ---------- Estado ---------- */
-  const estado = { categoria: "todos", busca: "", ordem: "relevancia" };
-  let carrinho = [];
-  try { carrinho = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { carrinho = []; }
-  carrinho = carrinho.filter((i) => porId(i.id));
-
-  const salvar = () => localStorage.setItem(CART_KEY, JSON.stringify(carrinho));
-
-  /* ---------- Toast ---------- */
+  /* ---------- Toast (também usado pela comunidade) ---------- */
   let toastTimer;
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
+  window.nuvoraToast = toast;
+
+  /* ---------- Abas (rotas #/inicio, #/loja, #/comunidade, #/perfil) ---------- */
+  let viewAtual = null;
+  function rota() {
+    const h = location.hash;
+    let view = "inicio";
+    let ancora = null;
+    if (h.startsWith("#/")) {
+      const nome = h.slice(2).split(/[/?]/)[0];
+      if (VIEWS.includes(nome)) view = nome;
+    } else if (h.length > 1) {
+      ancora = document.getElementById(h.slice(1));
+      const dono = ancora && ancora.closest(".view[data-view]");
+      view = dono ? dono.dataset.view : viewAtual || "inicio";
+    }
+    if (view !== viewAtual) {
+      $$(".view[data-view]").forEach((v) => { v.hidden = v.dataset.view !== view; });
+      $$("[data-tab]").forEach((a) => a.classList.toggle("active", a.dataset.tab === view));
+      document.body.dataset.view = view;
+      viewAtual = view;
+      if (!ancora) window.scrollTo(0, 0);
+      document.dispatchEvent(new CustomEvent("nuvora:view", { detail: view }));
+    }
+    if (ancora) ancora.scrollIntoView();
+  }
+  window.addEventListener("hashchange", rota);
+  const irPara = (view) => { if (location.hash !== `#/${view}`) location.hash = `#/${view}`; else rota(); };
+
+  /* ---------- Estado da loja ---------- */
+  const estado = { categoria: "todos", busca: "", ordem: "relevancia" };
+  let carrinho = [];
+  try { carrinho = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { carrinho = []; }
+  carrinho = carrinho.filter((i) => porId(i.id));
+  const salvar = () => localStorage.setItem(CART_KEY, JSON.stringify(carrinho));
 
   /* ---------- Categorias ---------- */
   function renderCategorias() {
     $("#lista-categorias").innerHTML = CATEGORIAS.map((c) => {
       const n = PRODUTOS.filter((p) => p.categoria === c.id).length;
-      return `<button class="cat" data-cat="${c.id}"><span>${c.icone}</span><strong>${esc(c.nome)}</strong><small>${n} produto${n === 1 ? "" : "s"}</small></button>`;
+      return `<button class="cat" data-cat="${c.id}"><span>${c.icone}</span><strong>${esc(c.nome)}</strong><small>${n ? `${n} produto${n === 1 ? "" : "s"}` : "Em breve"}</small></button>`;
     }).join("");
 
     $("#chips").innerHTML = [{ id: "todos", nome: "Todos" }, ...CATEGORIAS]
@@ -46,13 +74,12 @@
   }
 
   /* ---------- Produtos ---------- */
+  const normal = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   function filtrados() {
-    const q = estado.busca.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    let lista = PRODUTOS.filter((p) => {
+    const q = normal(estado.busca.trim());
+    const lista = PRODUTOS.filter((p) => {
       if (estado.categoria !== "todos" && p.categoria !== estado.categoria) return false;
-      if (!q) return true;
-      const alvo = `${p.nome} ${p.descricao} ${nomeCat(p.categoria)}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-      return alvo.includes(q);
+      return !q || normal(`${p.nome} ${p.descricao} ${nomeCat(p.categoria)}`).includes(q);
     });
     const ord = {
       menor: (a, b) => a.preco - b.preco,
@@ -86,12 +113,22 @@
   }
 
   function renderProdutos() {
+    const semCatalogo = PRODUTOS.length === 0;
+    $("#em-breve").hidden = !semCatalogo;
+    $("#filtros").hidden = semCatalogo;
+    if (semCatalogo) {
+      $("#grade-produtos").innerHTML = "";
+      $("#vazio").hidden = true;
+      $("#titulo-produtos").textContent = "Loja";
+      $("#contagem-produtos").textContent = "Eletrônicos importados";
+      return;
+    }
     const lista = filtrados();
     $("#grade-produtos").innerHTML = lista.map(cardHTML).join("");
     $("#vazio").hidden = lista.length > 0;
     $("#titulo-produtos").textContent = estado.busca
       ? `Resultados para "${estado.busca}"`
-      : estado.categoria === "todos" ? "Todos os produtos" : nomeCat(estado.categoria);
+      : estado.categoria === "todos" ? "Loja" : nomeCat(estado.categoria);
     $("#contagem-produtos").textContent = `${lista.length} produto${lista.length === 1 ? "" : "s"}`;
     $$(".chip").forEach((c) => c.classList.toggle("active", c.dataset.chip === estado.categoria));
   }
@@ -102,11 +139,11 @@
     if (!p) return;
     let qtd = 1;
     $("#conteudo-produto").innerHTML = `
-      <div class="modal__media">${p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">` : p.icone}</div>
+      <div class="modal__media">${p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">` : p.icone || "📦"}</div>
       <div class="modal__info">
         <span class="card__cat">${esc(nomeCat(p.categoria))}</span>
         <h3>${esc(p.nome)}</h3>
-        <p>${esc(p.descricao)}</p>
+        <p>${esc(p.descricao || "")}</p>
         <div class="price">${p.precoAntigo ? `<s>${brl(p.precoAntigo)}</s>` : ""}<strong>${brl(p.preco)}</strong></div>
         <span class="installments">ou ${CFG.parcelasSemJuros}x de ${brl(p.preco / CFG.parcelasSemJuros)} sem juros · <span class="pix">${brl(p.preco * (1 - CFG.descontoPix))} no Pix</span></span>
         <span class="stock">● ${p.estoque > 0 ? `Em estoque (${p.estoque} unidades)` : "Esgotado"}</span>
@@ -160,13 +197,12 @@
   }
 
   function renderCarrinho() {
-    const qtdTotal = carrinho.reduce((s, i) => s + i.qtd, 0);
-    $("#cart-count").textContent = qtdTotal;
+    $("#cart-count").textContent = carrinho.reduce((s, i) => s + i.qtd, 0);
     const corpo = $("#itens-carrinho");
     const pe = $("#rodape-carrinho");
 
     if (!carrinho.length) {
-      corpo.innerHTML = `<div class="cart-empty"><span>🛒</span><p>Seu carrinho está vazio.</p><br><a href="#produtos" class="btn btn--ghost" data-fechar>Ver produtos</a></div>`;
+      corpo.innerHTML = `<div class="cart-empty"><span>🛒</span><p>Seu carrinho está vazio.</p><br><a href="#/loja" class="btn btn--ghost" data-fechar>Ir para a loja</a></div>`;
       pe.hidden = true;
       return;
     }
@@ -175,7 +211,7 @@
       const p = porId(i.id);
       return `
         <div class="cart-item">
-          <div class="cart-item__img">${p.imagem ? `<img src="${esc(p.imagem)}" alt="">` : p.icone}</div>
+          <div class="cart-item__img">${p.imagem ? `<img src="${esc(p.imagem)}" alt="">` : p.icone || "📦"}</div>
           <div>
             <h4>${esc(p.nome)}</h4>
             <small>${brl(p.preco)} cada</small><br>
@@ -212,14 +248,13 @@
   function totaisCheckout(pagamento) {
     const sub = subtotal();
     const fr = frete(sub);
-    let total = sub + fr;
-    const descPix = pagamento === "Pix" ? total * CFG.descontoPix : 0;
-    return { sub, fr, descPix, total: total - descPix };
+    const bruto = sub + fr;
+    const descPix = pagamento === "Pix" ? bruto * CFG.descontoPix : 0;
+    return { sub, fr, descPix, total: bruto - descPix };
   }
 
   function renderResumo() {
-    const pag = $("#form-checkout").pagamento.value;
-    const t = totaisCheckout(pag);
+    const t = totaisCheckout($("#form-checkout").pagamento.value);
     $("#resumo-checkout").innerHTML = `
       ${carrinho.map((i) => `<div><span>${i.qtd}× ${esc(porId(i.id).nome)}</span><span>${brl(porId(i.id).preco * i.qtd)}</span></div>`).join("")}
       <div><span>Frete</span><span>${t.fr ? brl(t.fr) : "Grátis"}</span></div>
@@ -284,7 +319,7 @@
     const ds = t.dataset;
     if (ds.add) adicionar(ds.add);
     else if (ds.ver) abrirProduto(ds.ver);
-    else if (ds.cat) { estado.categoria = ds.cat; estado.busca = ""; $("#busca").value = ""; renderProdutos(); $("#produtos").scrollIntoView(); }
+    else if (ds.cat) { estado.categoria = ds.cat; estado.busca = ""; $("#busca").value = ""; renderProdutos(); irPara("loja"); }
     else if (ds.chip) { estado.categoria = ds.chip; renderProdutos(); }
     else if (ds.mais) alterarQtd(ds.mais, 1);
     else if (ds.menos) alterarQtd(ds.menos, -1);
@@ -306,24 +341,16 @@
     clearTimeout(buscaTimer);
     buscaTimer = setTimeout(() => {
       estado.busca = e.target.value;
-      if (estado.busca) estado.categoria = "todos";
+      if (estado.busca) { estado.categoria = "todos"; if (viewAtual !== "loja") irPara("loja"); }
       renderProdutos();
     }, 150);
   });
-  $("#busca").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#produtos").scrollIntoView(); });
   $("#ordenar").addEventListener("change", (e) => { estado.ordem = e.target.value; renderProdutos(); });
-
-  const nav = $("#nav"), menuBtn = $("#menu-btn");
-  menuBtn.addEventListener("click", () => {
-    const aberto = nav.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", aberto);
-  });
-  $$("a", nav).forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
 
   $("#newsletter").addEventListener("submit", (e) => {
     e.preventDefault();
     e.target.reset();
-    toast("💜 Cadastro feito! Seu cupom chegará por e-mail.");
+    toast("💜 Cadastro feito! Avisaremos você por e-mail.");
   });
 
   /* ---------- Contato / rodapé ---------- */
@@ -335,19 +362,9 @@
   if (CFG.whatsapp) $("#link-whats").href = `https://wa.me/${CFG.whatsapp}`;
   else $("#link-whats").remove();
 
-  /* ---------- Contagem regressiva (até o fim do dia) ---------- */
-  function tick() {
-    const agora = new Date();
-    const fim = new Date(agora); fim.setHours(23, 59, 59, 999);
-    const r = Math.max(0, Math.floor((fim - agora) / 1000));
-    const pad = (n) => String(n).padStart(2, "0");
-    const v = { h: pad(Math.floor(r / 3600)), m: pad(Math.floor((r % 3600) / 60)), s: pad(r % 60) };
-    $$("[data-cd]").forEach((el) => { el.textContent = v[el.dataset.cd]; });
-  }
-  tick(); setInterval(tick, 1000);
-
   /* ---------- Início ---------- */
   renderCategorias();
   renderProdutos();
   renderCarrinho();
+  rota();
 })();
