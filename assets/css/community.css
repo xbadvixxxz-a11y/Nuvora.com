@@ -160,3 +160,7 @@
 
 .local-note { margin-top: 18px; font-size: .8rem; color: var(--muted); text-align: center; }
 .local-note--list { margin: 8px 12px 12px; font-size: .74rem; }
+
+/* Título do banner principal */
+.hero .hero__title { font-family: "Orbitron", "Exo 2", sans-serif; font-weight: 900; font-size: clamp(2rem, 4.6vw, 3.9rem); line-height: 1.12; letter-spacing: .02em; margin-bottom: 0; }
+.hero .hero__title .grad { display: inline-block; padding-bottom: .08em; }
